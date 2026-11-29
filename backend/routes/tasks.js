@@ -15,7 +15,7 @@ router.post('/generate', async (req, res) => {
             SELECT b.id AS batch_id 
             FROM batches b
             LEFT JOIN tasks t ON b.id = t.batch_id
-            WHERE b.expiration_date <= CURRENT_DATE + INTERVAL '5 days'
+            WHERE b.expiration_date <= CURRENT_DATE + INTERVAL '60 days'
             AND b.expiration_date >= CURRENT_DATE
             AND t.id IS NULL
         `);

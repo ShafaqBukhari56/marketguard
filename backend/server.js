@@ -6,14 +6,19 @@ const app = express();
 
 // Middleware
 app.use(cors());
-app.use(express.json()); // Allows us to read JSON data from the frontend
-
+app.use(express.json()); 
 
 // Import Routes
 const authRoutes = require('./routes/auth');
+const productRoutes = require('./routes/products');
+const batchRoutes = require('./routes/batches');
+const taskRoutes = require('./routes/tasks'); // ONLY ONCE
 
 // Use Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/products', productRoutes);
+app.use('/api/batches', batchRoutes);
+app.use('/api/tasks', taskRoutes); // ONLY ONCE
 
 // Test Route
 app.get('/', (req, res) => {

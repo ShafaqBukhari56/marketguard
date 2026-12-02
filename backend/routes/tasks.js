@@ -58,5 +58,30 @@ router.get('/', async (req, res) => {
         res.status(500).json({ error: 'Server error while fetching tasks' });
     }
 });
+// UPDATE TASK STATUS (Completed or Removed)
+router.put('/:id', async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { status } = req.body;
 
+        // Validate status
+        if (!['PENDING', 'COMPLETED', 'REMOVED'].includes(status)) {
+            return res.status(400).json({ error: 'Invalid status' });
+        }
+
+        const updateTask = await pool.query(
+            'UPDATE tasks SET status = $1 WHERE id = $2 RETURNING *',
+            [status, id]
+        );
+
+        if (updateTask.rows.length === 0) {
+            return res.status(404).json({ error: 'Task not found' });
+        }
+
+        res.json({ message: 'Task updated successfully', task: updateTask.rows[0] });
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({ error: 'Server error while updating task' });
+    }
+});
 module.exports = router;

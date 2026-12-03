@@ -22,14 +22,10 @@ export default function EmployeeDashboard() {
   const fetchTasks = async () => {
     try {
       const token = localStorage.getItem('token');
-      // Note: In a real app, this route would filter by the specific employee's ID.
-      // Our backend route currently fetches all tasks, so we will filter them here in React.
       const response = await axios.get('http://localhost:5000/api/tasks', {
         headers: { Authorization: `Bearer ${token}` }
       });
       
-      // Filter tasks to only show the ones assigned to this specific employee
-     
       setTasks(response.data);
       setLoading(false);
     } catch (err) {
@@ -44,13 +40,11 @@ export default function EmployeeDashboard() {
     navigate('/login');
   };
 
-  // We will build the update function in the next step
-     const handleUpdateTask = async (taskId, newStatus) => {
+  const handleUpdateTask = async (taskId, newStatus) => {
     setMessage('Updating task...');
     try {
       const token = localStorage.getItem('token');
       
-      // Send a PUT request to update the task status
       await axios.put(`http://localhost:5000/api/tasks/${taskId}`, 
         { status: newStatus },
         { headers: { Authorization: `Bearer ${token}` } }
@@ -58,7 +52,7 @@ export default function EmployeeDashboard() {
       
       setMessage(`Task marked as ${newStatus} successfully!`);
       
-      // Refresh the task list to remove the completed task from the screen
+      // Refresh the task list to move the task to "History"
       fetchTasks();
       
       setTimeout(() => setMessage(''), 3000);
@@ -91,8 +85,8 @@ export default function EmployeeDashboard() {
       {/* Main Content */}
       <main className="max-w-md mx-auto px-4 mt-6">
         <div className="mb-6">
-          <h2 className="text-xl font-bold text-gray-800">My Tasks</h2>
-          <p className="text-gray-500 text-sm">Welcome, {user?.name}. Here are your assigned checks.</p>
+          <h2 className="text-xl font-bold text-gray-800">My Dashboard</h2>
+          <p className="text-gray-500 text-sm">Welcome, {user?.name}.</p>
         </div>
 
         {message && (
@@ -103,44 +97,75 @@ export default function EmployeeDashboard() {
 
         {loading ? (
           <p className="text-center text-gray-500 mt-10">Loading tasks...</p>
-        ) : tasks.length === 0 ? (
-          <div className="bg-white p-8 rounded-xl shadow-sm text-center border border-gray-200 mt-4">
-            <p className="text-gray-500 text-lg">🎉 You are all caught up!</p>
-            <p className="text-gray-400 text-sm mt-2">No pending tasks for you right now.</p>
-          </div>
         ) : (
-          <div className="space-y-4">
-            {tasks.map((task) => (
-              <div key={task.id} className="bg-white p-5 rounded-xl shadow-sm border-l-4 border-red-500">
-                <div className="flex justify-between items-start mb-2">
-                  <h3 className="text-lg font-bold text-gray-800">{task.product_name}</h3>
-                  <span className="bg-red-100 text-red-600 text-xs font-bold px-2 py-1 rounded">
-                    {task.status}
-                  </span>
-                </div>
-                
-                <div className="text-sm text-gray-600 space-y-1 mb-4">
-                  <p>📍 <span className="font-semibold">Location:</span> {task.shelf_location}</p>
-                  <p>📦 <span className="font-semibold">Batch:</span> {task.batch_number}</p>
-                </div>
-
-                <div className="flex gap-2">
-                  <button 
-                    onClick={() => handleUpdateTask(task.id, 'COMPLETED')}
-                    className="flex-1 bg-green-100 text-green-700 font-medium py-2 rounded-lg hover:bg-green-200 transition"
-                  >
-                    ✓ Mark Checked
-                  </button>
-                  <button 
-                    onClick={() => handleUpdateTask(task.id, 'REMOVED')}
-                    className="flex-1 bg-red-100 text-red-700 font-medium py-2 rounded-lg hover:bg-red-200 transition"
-                  >
-                    🗑 Remove Item
-                  </button>
-                </div>
+          <>
+            {/* ======================================= */}
+            {/* PENDING TASKS (ACTION NEEDED) */}
+            {/* ======================================= */}
+            <h3 className="text-lg font-bold text-gray-700 mb-3 mt-4">Action Needed</h3>
+            {tasks.filter(t => t.status === 'PENDING').length === 0 ? (
+              <div className="bg-white p-6 rounded-xl shadow-sm text-center border border-gray-200 mb-8">
+                <p className="text-gray-500">🎉 No pending tasks right now!</p>
               </div>
-            ))}
-          </div>
+            ) : (
+              <div className="space-y-4 mb-8">
+                {tasks.filter(t => t.status === 'PENDING').map((task) => (
+                  <div key={task.id} className="bg-white p-5 rounded-xl shadow-sm border-l-4 border-red-500">
+                    <div className="flex justify-between items-start mb-2">
+                      <h3 className="text-lg font-bold text-gray-800">{task.product_name}</h3>
+                      <span className="bg-red-100 text-red-600 text-xs font-bold px-2 py-1 rounded">
+                        PENDING
+                      </span>
+                    </div>
+                    
+                    <div className="text-sm text-gray-600 space-y-1 mb-4">
+                      <p>📍 <span className="font-semibold">Location:</span> {task.shelf_location}</p>
+                      <p>📦 <span className="font-semibold">Batch:</span> {task.batch_number}</p>
+                    </div>
+
+                    <div className="flex gap-2">
+                      <button 
+                        onClick={() => handleUpdateTask(task.id, 'COMPLETED')}
+                        className="flex-1 bg-green-100 text-green-700 font-medium py-2 rounded-lg hover:bg-green-200 transition"
+                      >
+                        ✓ Mark Checked
+                      </button>
+                      <button 
+                        onClick={() => handleUpdateTask(task.id, 'REMOVED')}
+                        className="flex-1 bg-red-100 text-red-700 font-medium py-2 rounded-lg hover:bg-red-200 transition"
+                      >
+                        🗑 Remove Item
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* ======================================= */}
+            {/* HISTORY TASKS (COMPLETED / REMOVED) */}
+            {/* ======================================= */}
+            <h3 className="text-lg font-bold text-gray-700 mb-3">My History</h3>
+            {tasks.filter(t => t.status !== 'PENDING').length === 0 ? (
+              <p className="text-sm text-gray-500">No history yet.</p>
+            ) : (
+              <div className="space-y-3">
+                {tasks.filter(t => t.status !== 'PENDING').map((task) => (
+                  <div key={task.id} className="bg-gray-50 p-4 rounded-xl border border-gray-200 opacity-75">
+                    <div className="flex justify-between items-center">
+                      <div>
+                        <h4 className="text-sm font-bold text-gray-700">{task.product_name}</h4>
+                        <p className="text-xs text-gray-500">Batch: {task.batch_number}</p>
+                      </div>
+                      <span className={`px-2 py-1 text-xs font-bold rounded ${task.status === 'COMPLETED' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                        {task.status}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
         )}
       </main>
     </div>

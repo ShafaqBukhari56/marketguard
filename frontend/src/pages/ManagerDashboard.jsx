@@ -308,64 +308,102 @@ export default function ManagerDashboard() {
         </div>
 
         {/* Task History Table */}
-        <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          <div className="p-6 border-b border-gray-200">
-            <h3 className="text-lg font-bold text-gray-800">Task History</h3>
-            <p className="text-gray-500 text-sm">Track what your employees are doing.</p>
-          </div>
+                {/* Task History Sections */}
+        <div className="mt-8 grid grid-cols-1 gap-8">
           
-          {/* Mobile view (Stacks) */}
-          <div className="block md:hidden">
-            {allTasks.length === 0 ? (
-              <p className="p-6 text-gray-500 text-center">No tasks generated yet.</p>
-            ) : (
-              allTasks.map(task => (
-                <div key={task.id} className="p-4 border-b border-gray-100 flex justify-between items-center">
-                  <div>
-                    <p className="font-bold text-gray-800">{task.product_name}</p>
-                    <p className="text-sm text-gray-500">{task.assigned_to_name} - {task.shelf_location}</p>
-                  </div>
-                  <span className={`px-2 py-1 text-xs font-bold rounded ${task.status === 'PENDING' ? 'bg-yellow-100 text-yellow-700' : task.status === 'COMPLETED' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                    {task.status}
-                  </span>
-                </div>
-              ))
-            )}
+          {/* 1. PENDING TASKS */}
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <div className="p-4 border-b border-gray-200 bg-yellow-50">
+              <h3 className="text-lg font-bold text-yellow-800">Pending Tasks</h3>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Product</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Batch</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Assigned To</th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white divide-y divide-gray-200">
+                  {allTasks.filter(task => task.status === 'PENDING').length === 0 ? (
+                    <tr><td colSpan="3" className="px-6 py-4 text-center text-gray-500">No pending tasks.</td></tr>
+                  ) : (
+                    allTasks.filter(task => task.status === 'PENDING').map(task => (
+                      <tr key={task.id}>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{task.product_name}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{task.batch_number}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{task.assigned_to_name}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
 
-          {/* Desktop view (Table) */}
-          <div className="hidden md:block overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Batch</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Assigned To</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {allTasks.length === 0 ? (
+          {/* 2. COMPLETED TASKS */}
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <div className="p-4 border-b border-gray-200 bg-green-50">
+              <h3 className="text-lg font-bold text-green-800">Completed Tasks</h3>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead className="bg-gray-50">
                   <tr>
-                    <td colSpan="4" className="px-6 py-4 text-center text-gray-500">No tasks generated yet.</td>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Product</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Batch</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Assigned To</th>
                   </tr>
-                ) : (
-                  allTasks.map((task) => (
-                    <tr key={task.id}>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{task.product_name}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{task.batch_number}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{task.assigned_to_name}</td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${task.status === 'PENDING' ? 'bg-yellow-100 text-yellow-800' : task.status === 'COMPLETED' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-                          {task.status}
-                        </span>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="bg-white divide-y divide-gray-200">
+                  {allTasks.filter(task => task.status === 'COMPLETED').length === 0 ? (
+                    <tr><td colSpan="3" className="px-6 py-4 text-center text-gray-500">No completed tasks yet.</td></tr>
+                  ) : (
+                    allTasks.filter(task => task.status === 'COMPLETED').map(task => (
+                      <tr key={task.id}>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{task.product_name}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{task.batch_number}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{task.assigned_to_name}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
+
+          {/* 3. REMOVED TASKS */}
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <div className="p-4 border-b border-gray-200 bg-red-50">
+              <h3 className="text-lg font-bold text-red-800">Removed Tasks</h3>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Product</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Batch</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Assigned To</th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white divide-y divide-gray-200">
+                  {allTasks.filter(task => task.status === 'REMOVED').length === 0 ? (
+                    <tr><td colSpan="3" className="px-6 py-4 text-center text-gray-500">No removed tasks yet.</td></tr>
+                  ) : (
+                    allTasks.filter(task => task.status === 'REMOVED').map(task => (
+                      <tr key={task.id}>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{task.product_name}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{task.batch_number}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{task.assigned_to_name}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
         </div>
 
       </main>

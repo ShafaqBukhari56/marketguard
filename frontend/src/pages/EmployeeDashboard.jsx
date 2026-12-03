@@ -8,24 +8,42 @@ export default function EmployeeDashboard() {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
+  const [showAlert, setShowAlert] = useState(false);
 
-  useEffect(() => {
+    useEffect(() => {
     const storedUser = localStorage.getItem('user');
     if (!storedUser) {
       navigate('/login');
     } else {
       setUser(JSON.parse(storedUser));
       fetchTasks();
+
+      // Set up a background timer to check for new tasks every 10 seconds
+      const interval = setInterval(() => {
+        fetchTasks(true); // Pass 'true' to indicate this is an automatic check
+      }, 10000);
+
+      // Clean up the timer if the user leaves the page
+      return () => clearInterval(interval);
     }
   }, [navigate]);
 
-  const fetchTasks = async () => {
+   const fetchTasks = async (isBackgroundCheck = false) => {
     try {
       const token = localStorage.getItem('token');
       const response = await axios.get('http://localhost:5000/api/tasks', {
         headers: { Authorization: `Bearer ${token}` }
       });
       
+      const pendingTasks = response.data.filter(t => t.status === 'PENDING');
+
+      // If this is a background check AND there are more pending tasks than before, show the alert!
+      if (isBackgroundCheck && pendingTasks.length > tasks.filter(t => t.status === 'PENDING').length) {
+        setShowAlert(true);
+        // Hide the alert after 6 seconds
+        setTimeout(() => setShowAlert(false), 6000);
+      }
+
       setTasks(response.data);
       setLoading(false);
     } catch (err) {
@@ -64,6 +82,20 @@ export default function EmployeeDashboard() {
 
   return (
     <div className="min-h-screen bg-gray-100 pb-10">
+            {/* AUTOMATIC NOTIFICATION BANNER */}
+      {showAlert && (
+        <div className="fixed top-16 left-0 right-0 z-50 p-4 animate-bounce">
+          <div className="bg-red-500 text-white max-w-md mx-auto p-4 rounded-xl shadow-lg flex items-center justify-between">
+            <div>
+              <p className="font-bold">🚨 New Task Alert!</p>
+              <p className="text-sm">A new product is approaching its expiration date.</p>
+            </div>
+            <button onClick={() => setShowAlert(false)} className="text-white font-bold text-xl ml-4">
+              &times;
+            </button>
+          </div>
+        </div>
+      )}
       {/* Mobile-friendly Top Bar */}
       <nav className="bg-indigo-600 text-white shadow-md sticky top-0 z-10">
         <div className="px-4 h-16 flex justify-between items-center">

@@ -38,15 +38,18 @@ router.post('/generate', async (req, res) => {
     }
 });
 
-// GET ALL TASKS (For Manager and Employee Dashboards)
-// GET TASKS (Filtered by User Role)
 // GET ALL TASKS (Secured by Role)
 router.get('/', async (req, res) => {
     try {
         const token = req.header("Authorization")?.replace("Bearer ", "");
         if (!token) return res.status(401).json({ error: "No token, authorization denied" });
 
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        let decoded;
+        try {
+            decoded = jwt.verify(token, process.env.JWT_SECRET);
+        } catch (jwtError) {
+            return res.status(401).json({ error: "Invalid or expired token" });
+        }
 
         let query = `
             SELECT 
@@ -65,8 +68,7 @@ router.get('/', async (req, res) => {
         
         let values = [];
 
-        // Strict Role Check: Only filter if the user is an EMPLOYEE
-        // Managers will skip this block and get ALL tasks
+        // AGAR USER EMPLOYEE HAI TOH SIRF USKE TASKS FILTER KARO
         if (decoded.role === 'EMPLOYEE') {
             query += ` WHERE t.assigned_to = $1`;
             values = [decoded.id];
@@ -75,11 +77,8 @@ router.get('/', async (req, res) => {
         query += ` ORDER BY t.id DESC`;
 
         const allTasks = await pool.query(query, values);
-        
-        // Debugging log in backend terminal to see what Manager is getting
-        console.log(`User Role: ${decoded.role} - Sending ${allTasks.rows.length} tasks`);
-
         res.json(allTasks.rows);
+
     } catch (err) {
         console.error("Tasks GET Error:", err.message);
         res.status(500).json({ error: 'Server error while fetching tasks' });
